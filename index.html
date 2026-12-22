@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ぽっくるシューティング</title>
+  <meta name="claude:search" content="ぽっくるシューティング。画面をタップやクリックして、いろいろな種類のぽっくるを撃つシューティングゲーム。難易度選択とカスタムモードがある。">
+  <style>
+    body { background-color: #f0f8ff; color: #1e293b; font-size: 18px; line-height: 1.75; margin: 0; padding: 16px 2.5%; font-family: sans-serif; }
+    .container { max-width: 1100px; margin: 0 auto; background-color: #ffffff; padding: 36px 44px; border-radius: 16px; box-shadow: 0 4px 20px rgba(43, 58, 74, 0.06); }
+    nav { font-size: 17px; padding-bottom: 16px; margin-bottom: 24px; border-bottom: 2px solid #e2e8f0; }
+    nav a { color: #2b3a4a; text-decoration: none; font-weight: bold; margin: 0 8px; }
+    nav a:first-child { margin-left: 0; }
+    nav a:hover { text-decoration: underline; }
+    .main-title { font-size: 54px; font-weight: 900; color: #0284c7; text-align: center; margin: 16px 0 24px 0; letter-spacing: 2px; text-shadow: 3px 3px 0px #bae6fd; }
+    .screen-box { text-align: center; padding: 28px 20px; background: linear-gradient(to bottom, #f0f9ff, #e0f2fe); border-radius: 16px; border: 3px solid #bae6fd; margin-bottom: 24px; }
+    .menu-buttons { display: flex; justify-content: center; gap: 24px; margin: 16px 0 24px 0; flex-wrap: wrap; }
+    .btn-start { background-color: #f59e0b; color: #ffffff; border: none; padding: 16px 44px; font-size: 24px; font-weight: bold; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 0 #b45309; transition: 0.1s; }
+    .btn-start:hover { background-color: #d97706; transform: translateY(2px); box-shadow: 0 3px 0 #b45309; }
+    .btn-home { display: inline-block; background-color: #64748b; color: #ffffff; text-decoration: none; padding: 16px 32px; font-size: 20px; font-weight: bold; border-radius: 50px; box-shadow: 0 5px 0 #334155; }
+    .btn-home:hover { background-color: #475569; }
+    .mode-cards { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin: 20px 0; }
+    .mode-card { background: #ffffff; border: 3px solid #cbd5e1; border-radius: 16px; padding: 20px 18px; width: 260px; cursor: pointer; transition: 0.15s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .mode-card:hover { transform: translateY(-4px); border-color: #0284c7; }
+    .mode-card.selected { border-color: #f59e0b; background: #fffbeb; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.2); }
+    .best-badge { display: inline-block; margin-top: 10px; background: #fef3c7; color: #b45309; font-weight: bold; font-size: 13px; padding: 3px 12px; border-radius: 20px; border: 1px solid #fcd34d; }
+    #customPanel { display: none; background: #ffffff; border: 2px solid #9333ea; border-radius: 16px; padding: 20px; margin: 20px auto; max-width: 960px; }
+    .mode-select { display: inline-flex; gap: 12px; background: #f8fafc; padding: 8px 18px; border-radius: 30px; border: 1px solid #cbd5e1; font-weight: bold; font-size: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+    .mode-select label { cursor: pointer; display: flex; align-items: center; gap: 4px; }
+    .box-guide { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto; }
+    .guide-card { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px 8px; width: 135px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.04); transition: 0.15s; }
+    .guide-card.disabled { opacity: 0.45; background: #f1f5f9; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; font-weight: bold; color: #7e22ce; cursor: pointer; background: #f3e8ff; padding: 2px 10px; border-radius: 20px; border: 1px solid #d8b4fe; }
+    .guide-canvas { display: block; margin: 0 auto 4px auto; }
+    #modeScreen, #gameScreen { display: none; }
+    #gameScreen { text-align: center; margin: 20px 0; }
+    .game-info { display: flex; justify-content: space-between; align-items: center; max-width: 800px; margin: 0 auto 12px auto; font-weight: bold; font-size: 16px; background: #f8fafc; padding: 10px 14px; border-radius: 8px; border: 1px solid #e2e8f0; flex-wrap: wrap; gap: 8px; }
+    #gameCanvas { background: linear-gradient(to bottom, #e0f2fe 0%, #bae6fd 100%); border: 3px solid #334155; border-radius: 12px; cursor: crosshair; display: block; margin: 0 auto; max-width: 100%; }
+    .controls-hint { font-size: 15px; color: #64748b; margin-top: 8px; }
+    button.reset-btn { background-color: #0284c7; color: white; border: none; padding: 8px 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    button.menu-btn { background-color: #64748b; color: white; border: none; padding: 8px 14px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-left: 6px; }
+    .back-link { margin-top: 28px; }
+
+    /* ロード画面全体のデザイン */
+    #loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    #loading-screen.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* ロード画面の棒人間GIF（かなり大きく調整） */
+    .loading-stickman {
+      width: 550px;
+      max-width: 92vw;   /* スマホでもはみ出さない最大幅 */
+      height: auto;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 文字サイズは 22px のまま、位置を少し下に調整 */
+    .loading-text {
+      color: navy;
+      font-size: 22px;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      margin-top: -40px; /* -76px → -40px にして少し下に配置 */
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 600px) { .container { padding: 16px 12px; } .main-title { font-size: 30px; } }
+  /* 横向きのプレイ中はゲームだけを1画面に表示 */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #gameScreen[style*="block"] { display: flex !important; flex-direction: row; justify-content: flex-start; align-items: center; gap: 6px; position: fixed; inset: 0; z-index: 100; margin: 0; background: #ffffff; box-sizing: border-box; padding: max(4px, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) max(4px, env(safe-area-inset-bottom, 0px)) env(safe-area-inset-left, 0px); }
+    #gameScreen .game-info { flex: none; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: flex-start; width: 130px; max-height: 100%; overflow-y: auto; box-sizing: border-box; margin: 0 0 0 4px; padding: 4px 8px; font-size: 12px; line-height: 1.5; gap: 2px; text-align: left; }
+    #gameScreen .game-info div { display: flex; flex-direction: column; gap: 4px; width: 100%; margin-top: 4px; }
+    #gameScreen .menu-btn { margin-left: 0; }
+    #gameScreen button { padding: 6px 10px; font-size: 13px; }
+    #gameCanvas { margin: 0; flex: none; height: auto; width: min(calc(100vw - 150px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc((100vh - 14px) * 16 / 9)); width: min(calc(100vw - 150px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), calc((100dvh - 14px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 16 / 9)); }
+    #gameScreen .controls-hint { display: none; }
+  }
+  #gameCanvas { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1 class="main-title">ぽっくるシューティング</h1>
+
+    <div id="titleScreen" class="screen-box">
+      <div class="menu-buttons">
+        <button class="btn-start" onclick="goToModeSelect()">▶ スタート</button>
+      </div>
+      <h2 style="font-size:20px; margin:0 0 14px 0; color:#0f172a;">【 キャラクター紹介 】</h2>
+      <div class="box-guide">
+        <div class="guide-card"><canvas id="previewNormal" class="guide-canvas" width="90" height="100"></canvas><strong>ぽっくる</strong><br><span style="font-size:12px; color:#475569;">ノーマル（100点）<br>落とすとライフ減少！</span></div>
+        <div class="guide-card"><canvas id="previewGold" class="guide-canvas" width="90" height="100"></canvas><strong>金ぽっくる</strong><br><span style="font-size:12px; color:#d97706; font-weight:bold;">レア（300点）<br>高得点の大チャンス！</span></div>
+        <div class="guide-card"><canvas id="previewMetal" class="guide-canvas" width="90" height="100"></canvas><strong>メタルぽっくる</strong><br><span style="font-size:12px; color:#475569; font-weight:bold;">超ゆっくり（250点）<br>硬いので3発撃とう！</span></div>
+        <div class="guide-card"><canvas id="previewFat" class="guide-canvas" width="90" height="100"></canvas><strong>肥満ぽっくる</strong><br><span style="font-size:12px; color:#ea580c; font-weight:bold;">超巨大膨張（200点）<br>撃つほど巨大化！</span></div>
+        <div class="guide-card" style="border-color:#eab308; background:#fefce8;"><canvas id="previewKing" class="guide-canvas" width="90" height="100"></canvas><strong style="color:#b45309;">👑キングぽっくる</strong><br><span style="font-size:12px; color:#b45309; font-weight:bold;">超巨大＆超鈍足（600点）<br>6発耐久！頭を狙え！</span></div>
+        <div class="guide-card" style="border-color:#a855f7;"><canvas id="previewPower" class="guide-canvas" width="90" height="100"></canvas><strong style="color:#7e22ce;">パワーアップ</strong><br><span style="font-size:12px; color:#7e22ce; font-weight:bold;">武器チェンジ（150点）<br>7種の強力武器を装備！</span></div>
+        <div class="guide-card"><canvas id="previewBomb" class="guide-canvas" width="90" height="100"></canvas><strong>黒ぽっくる</strong><br><span style="font-size:12px; color:#dc2626; font-weight:bold;">撃つとダメージ！<br>撃たずに見逃そう！</span></div>
+        <div class="guide-card" style="border-color:#0ea5e9; background:#f0f9ff;"><canvas id="previewDiamond" class="guide-canvas" width="90" height="100"></canvas><strong style="color:#0284c7;">💎ダイヤぽっくる</strong><br><span style="font-size:12px; color:#0284c7; font-weight:bold;">激レア（5000点）<br>出現率1％の大当たり！</span></div>
+        <div class="guide-card" style="border-color:#22c55e; background:#f0fdf4;"><canvas id="previewSlime" class="guide-canvas" width="90" height="100"></canvas><strong style="color:#15803d;">スライムぽっくる</strong><br><span style="font-size:12px; color:#16a34a; font-weight:bold;">分裂（200点）<br>撃つと1〜3体に分裂！</span></div>
+        <div class="guide-card" style="border-color:#ef4444; background:#fef2f2;"><canvas id="previewWarcrime" class="guide-canvas" width="90" height="100"></canvas><strong style="color:#b91c1c;">💣戦犯ぽっくる</strong><br><span style="font-size:12px; color:#dc2626; font-weight:bold;">撃つと全員爆死！<br>3秒間出現ストップ！</span></div>
+      </div>
+    </div>
+    <div id="modeScreen" class="screen-box">
+      <h2 style="font-size:24px; margin:0 0 8px 0; color:#0f172a;">【 難易度を選択してください 】</h2>
+      <div class="mode-cards">
+        <div class="mode-card selected" id="mcard-normal" onclick="selectGameMode('normal')">
+          <div style="font-size:34px;">🟢</div>
+          <h3 style="margin:6px 0; color:#0284c7;">ノーマルモード</h3>
+          <p style="font-size:14px; color:#475569; margin:0;">ハート5個・全ぽっくる出現<br>標準スピードの王道モード</p>
+          <div class="best-badge">🏆 最高記録: <span id="best-card-normal">0</span> 点</div>
+        </div>
+        <div class="mode-card" id="mcard-hardcore" onclick="selectGameMode('hardcore')">
+          <div style="font-size:34px;">🔥</div>
+          <h3 style="margin:6px 0; color:#dc2626;">ハードコアモード</h3>
+          <p style="font-size:14px; color:#475569; margin:0;">ハート1個・全ぽっくる出現<br>1.5倍速＆常時2体の超スリル！</p>
+          <div class="best-badge">🏆 最高記録: <span id="best-card-hardcore">0</span> 点</div>
+        </div>
+        <div class="mode-card" id="mcard-custom" onclick="selectGameMode('custom')">
+          <div style="font-size:34px;">⚙️</div>
+          <h3 style="margin:6px 0; color:#7e22ce;">カスタムモード</h3>
+          <p style="font-size:14px; color:#475569; margin:0;">ぽっくるのON/OFFや武器固定、<br>ライフ・速度を自由に設定！</p>
+        </div>
+      </div>
+      <div id="customPanel">
+        <h3 style="margin:0 0 12px 0; color:#7e22ce;">⚙️ カスタム詳細設定</h3>
+        <div class="mode-select">
+          <span>⚡ 速度：</span>
+          <label><input type="radio" name="custSpeed" value="normal" checked> ノーマル</label>
+          <label style="color:#dc2626;"><input type="radio" name="custSpeed" value="fast2"> 1.5倍速＆常時2体</label>
+          <label style="color:#991b1b;"><input type="radio" name="custSpeed" value="fast3"> 1.5倍速＆常時3体</label>
+        </div><br>
+        <div class="mode-select">
+          <span>❤️ ライフ：</span>
+          <label><input type="radio" name="custLife" value="1"> 1個</label>
+          <label><input type="radio" name="custLife" value="5" checked> 5個</label>
+          <label style="color:#0284c7;"><input type="radio" name="custLife" value="endless"> 無限♾️</label>
+        </div><br>
+        <div class="mode-select">
+          <span>🔫 武器設定：</span>
+          <label><input type="radio" name="custWeapon" value="none" checked> アイテム変化</label>
+          <label><input type="radio" name="custWeapon" value="rocket"> 🚀ロケラン</label>
+          <label><input type="radio" name="custWeapon" value="beam"> ⚡ビーム</label>
+          <label><input type="radio" name="custWeapon" value="machinegun"> 🔥マシンガン</label>
+          <label><input type="radio" name="custWeapon" value="shotgun"> 💥ショットガン</label>
+          <label><input type="radio" name="custWeapon" value="katana"> ⚔️刀</label>
+          <label><input type="radio" name="custWeapon" value="electric"> 🔌電撃銃</label>
+          <label style="color:#0284c7;"><input type="radio" name="custWeapon" value="ice"> ❄️アイスキャノン</label>
+        </div>
+        <p style="font-size:14px; font-weight:bold; margin:10px 0 8px 0;">【 出現するぽっくるのON / OFF 】</p>
+        <div class="box-guide">
+          <div class="guide-card" id="ccard-normal"><strong>ぽっくる</strong><br><label class="toggle-label"><input type="checkbox" id="chk-normal" checked onchange="toggleCustomCard('normal')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-gold"><strong>金ぽっくる</strong><br><label class="toggle-label"><input type="checkbox" id="chk-gold" checked onchange="toggleCustomCard('gold')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-metal"><strong>メタルぽっくる</strong><br><label class="toggle-label"><input type="checkbox" id="chk-metal" checked onchange="toggleCustomCard('metal')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-fat"><strong>肥満ぽっくる</strong><br><label class="toggle-label"><input type="checkbox" id="chk-fat" checked onchange="toggleCustomCard('fat')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-king"><strong>👑キング</strong><br><label class="toggle-label"><input type="checkbox" id="chk-king" checked onchange="toggleCustomCard('king')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-power"><strong>パワーアップ</strong><br><label class="toggle-label"><input type="checkbox" id="chk-power" checked onchange="toggleCustomCard('power')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-bomb"><strong>黒ぽっくる</strong><br><label class="toggle-label"><input type="checkbox" id="chk-bomb" checked onchange="toggleCustomCard('bomb')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-diamond"><strong>💎ダイヤ</strong><br><label class="toggle-label"><input type="checkbox" id="chk-diamond" checked onchange="toggleCustomCard('diamond')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-slime"><strong>スライム</strong><br><label class="toggle-label"><input type="checkbox" id="chk-slime" checked onchange="toggleCustomCard('slime')"> 出現ON</label></div>
+          <div class="guide-card" id="ccard-warcrime"><strong>💣戦犯</strong><br><label class="toggle-label"><input type="checkbox" id="chk-warcrime" checked onchange="toggleCustomCard('warcrime')"> 出現ON</label></div>
+        </div>
+      </div>
+
+      <div class="menu-buttons" style="margin-bottom:0;">
+        <button class="btn-start" onclick="launchGame()">🔥 この設定でゲーム開始！</button>
+        <button class="btn-home" style="border:none; cursor:pointer;" onclick="backToTitle()">← タイトルへ戻る</button>
+      </div>
+    </div>
+
+    <div id="gameScreen">
+      <div class="game-info">
+        <span>スコア: <span id="score">0</span></span>
+        <span id="highScoreWrap" style="color:#b45309;">🏆最高: <span id="highScore">0</span></span>
+        <span>コンボ: <span id="combo" style="color:#ea580c;">0</span></span>
+        <span>武器: <span id="weaponName" style="color:#0284c7;">ノーマル</span></span>
+        <span>ライフ: <span id="life">❤️❤️❤️❤️❤️</span></span>
+        <div>
+          <button class="reset-btn" onclick="initGame()">やり直す</button>
+          <button class="menu-btn" onclick="goToModeSelect()">難易度選択へ</button>
+        </div>
+      </div>
+      <canvas id="gameCanvas" width="800" height="450"></canvas>
+      <p class="controls-hint">操作：クリックで射撃（体の上3分の1はヘッドショットでダメージ2倍！）</p>
+    </div>
+  </div>
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let selectedMode = "normal";
+    let score = 0, life = 5, maxLife = 5, isEndless = false, combo = 0;
+    let highScores = { normal: 0, hardcore: 0 };
+    try {
+      const saved = JSON.parse(localStorage.getItem("pokkuruHighScores"));
+      if (saved) {
+        if (typeof saved.normal === "number") highScores.normal = saved.normal;
+        if (typeof saved.hardcore === "number") highScores.hardcore = saved.hardcore;
+      }
+    } catch (e) {}
+
+    let weapon = "normal", fixedWeapon = "none", speedMult = 1.0, spawnCountMode = "normal";
+    let enabledTypes = ["normal", "gold", "metal", "fat", "king", "power", "bomb", "diamond", "slime", "warcrime"];
+    let bullets = [], boxes = [], particles = [], floatTexts = [];
+    let beams = [], slashes = [], zaps = [];
+    let isGameOver = false, isPlaying = false, spawnTimer = 0, spawnPauseUntil = 0;
+    let mouse = { x: 400, y: 225 };
+    const gun = { x: 95, y: 225 };
+
+    const WEAPON_INFO = {
+      normal: { name: "ノーマル", color: "#0284c7" },
+      rocket: { name: "🚀ロケラン", color: "#dc2626" },
+      beam: { name: "⚡ビーム", color: "#0891b2" },
+      machinegun: { name: "🔥マシンガン", color: "#ea580c" },
+      shotgun: { name: "💥ショットガン", color: "#7e22ce" },
+      katana: { name: "⚔️刀", color: "#1d4ed8" },
+      electric: { name: "🔌電撃銃", color: "#ca8a04" },
+      ice: { name: "❄️アイスキャノン", color: "#0ea5e9" }
+    };
+
+    function drawPokkuru(c, x, y, w, h, type, hp = 1) {
+      c.save(); c.translate(x + w / 2, y + h / 2);
+      const s = Math.min(w, h) / 100; c.scale(s, s);
+      const isKing = (type === "king");
+      const isDiamond = (type === "diamond");
+      const isSlime = (type === "slime");
+      const isWarcrime = (type === "warcrime");
+      const chubby = type === "fat" ? (hp >= 3 ? 1.18 : (hp === 2 ? 1.48 : 1.82)) : 1.0;
+      const skin = isWarcrime ? "#fca5a5" : (isSlime ? "#86efac" : (isDiamond ? "#bae6fd" : (type === "bomb" ? "#94a3b8" : ((type === "gold" || isKing) ? "#fde047" : (type === "metal" ? "#cbd5e1" : (type === "fat" ? "#fed7aa" : (type === "power" ? "#f3e8ff" : "#e5c29f")))))));
+      const board = isWarcrime ? "#b91c1c" : (isSlime ? "#16a34a" : (isDiamond ? "#0284c7" : (type === "bomb" ? "#1e293b" : ((type === "gold" || isKing) ? "#f59e0b" : (type === "metal" ? "#64748b" : (type === "fat" ? "#ea580c" : (type === "power" ? "#9333ea" : "#b88b5a")))))));
+      const haramaki = isWarcrime ? "#f97316" : (isSlime ? "#22c55e" : (isDiamond ? "#38bdf8" : (type === "bomb" ? "#dc2626" : ((type === "gold" || isKing) ? "#eab308" : (type === "metal" ? "#334155" : (type === "fat" ? "#f97316" : (type === "power" ? "#c084fc" : "#556b2f")))))));
+      c.fillStyle = isWarcrime ? "#fee2e2" : (isSlime ? "#dcfce7" : (isDiamond ? "#e0f2fe" : (type === "metal" ? "#e2e8f0" : (isKing ? "#fef08a" : "#ffffff"))));
+      c.beginPath(); c.ellipse(-5, 25, 22 * chubby, 18 * (type === "fat" ? (1 + (chubby - 1) * 0.4) : 1), 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = haramaki;
+      c.beginPath(); c.ellipse(-5, 29, 22 * chubby, 8 * (type === "fat" ? (1 + (chubby - 1) * 0.45) : 1), 0.1, 0, Math.PI * 2); c.fill();
+      c.fillStyle = skin;
+      c.beginPath(); c.ellipse(-15, 44, 7, 4, 0, 0, Math.PI * 2); c.ellipse(3, 44, 7, 4, 0, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(-36 * (type === "fat" ? (1 + (chubby - 1) * 0.35) : 1), -4, 6, 0, Math.PI * 2); c.arc(26 * (type === "fat" ? (1 + (chubby - 1) * 0.35) : 1), 2, 7, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(-6, -4, 32 * (type === "fat" ? (1 + (chubby - 1) * 0.55) : 1), 28, 0.05, 0, Math.PI * 2); c.fill();
+      if (type === "metal") { c.fillStyle = "rgba(255,255,255,0.7)"; c.beginPath(); c.ellipse(-18, -18, 10, 4, -0.4, 0, Math.PI * 2); c.fill(); }
+      if (type === "power") { c.strokeStyle = "#a855f7"; c.lineWidth = 3; c.beginPath(); c.ellipse(-6, -4, 35, 31, 0.05, 0, Math.PI * 2); c.stroke(); }
+      if (isDiamond) {
+        c.fillStyle = "rgba(255,255,255,0.85)"; c.beginPath(); c.ellipse(-18, -18, 11, 4.5, -0.4, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#38bdf8"; c.lineWidth = 3; c.beginPath(); c.ellipse(-6, -4, 35, 31, 0.05, 0, Math.PI * 2); c.stroke();
+      }
+      if (isSlime) {
+        c.fillStyle = "rgba(255,255,255,0.75)"; c.beginPath(); c.ellipse(-18, -18, 10, 4.5, -0.4, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = "#22c55e"; c.lineWidth = 3; c.beginPath(); c.ellipse(-6, -4, 35, 31, 0.05, 0, Math.PI * 2); c.stroke();
+      }
+      if (isWarcrime) {
+        c.strokeStyle = "#ef4444"; c.lineWidth = 3; c.beginPath(); c.ellipse(-6, -4, 35, 31, 0.05, 0, Math.PI * 2); c.stroke();
+      }
+      c.fillStyle = "#0f172a";
+      c.beginPath(); c.moveTo(-36, -12); c.quadraticCurveTo(-32, -22, -24, -27); c.lineTo(-33, -9); c.fill();
+      c.beginPath(); c.moveTo(20, -18); c.quadraticCurveTo(28, -5, 22, 10); c.lineTo(17, -4); c.fill();
+      c.lineCap = "round"; c.strokeStyle = "#0f172a"; c.lineWidth = 4.5;
+      c.beginPath(); c.moveTo(-22, -16); c.lineTo(-12, -16); c.moveTo(0, -14); c.lineTo(10, -13); c.stroke();
+      c.lineWidth = 3.5; c.strokeRect(-26, -12, 16, 11); c.strokeRect(-4, -10, 16, 11);
+      c.beginPath(); c.moveTo(-10, -7); c.lineTo(-4, -7); c.stroke();
+      c.fillStyle = isWarcrime ? "#991b1b" : (isSlime ? "#15803d" : (isDiamond ? "#0284c7" : (type === "bomb" ? "#ef4444" : (type === "metal" ? "#0284c7" : (type === "power" ? "#9333ea" : "#0f172a")))));
+      c.beginPath(); c.arc(-18, -6, 2.2, 0, Math.PI * 2); c.arc(4, -4, 2.2, 0, Math.PI * 2); c.fill();
+      c.fillStyle = isWarcrime ? "rgba(239,68,68,0.55)" : (isSlime ? "rgba(74,222,128,0.6)" : (isDiamond ? "rgba(56,189,248,0.55)" : (type === "bomb" ? "rgba(239,68,68,0.45)" : (type === "power" ? "rgba(192,132,252,0.6)" : "rgba(248,113,113,0.5)"))));
+      const cheekR = type === "fat" ? 6.5 * chubby : 5.5;
+      c.beginPath(); c.arc(-24, 3, cheekR, 0, Math.PI * 2); c.arc(11, 5, cheekR, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#0f172a"; c.fillRect(-10, 3, 7, 3);
+      c.fillStyle = "#451a03"; c.beginPath();
+      if (type === "fat" && hp < 3) { c.arc(-6.5, 10, hp === 2 ? 5.5 : 8.0, 0, Math.PI * 2); } else { c.ellipse(-6.5, 8, 4, 2, 0, 0, Math.PI * 2); }
+      c.fill();
+      c.fillStyle = "#64748b"; c.fillRect(14, -22, 5, 68);
+      c.save(); c.translate(18, -34); c.rotate(0.06); c.fillStyle = board; c.fillRect(-34, -15, 68, 28);
+      if (type === "bomb") { c.strokeStyle = "#ef4444"; c.lineWidth = 2; c.strokeRect(-34, -15, 68, 28); c.fillStyle = "#facc15"; c.fillRect(26, -22, 4, 7); }
+      if (type === "power") { c.strokeStyle = "#facc15"; c.lineWidth = 2.5; c.strokeRect(-34, -15, 68, 28); }
+      if (isDiamond) { c.strokeStyle = "#e0f2fe"; c.lineWidth = 2.5; c.strokeRect(-34, -15, 68, 28); }
+      if (isSlime) { c.strokeStyle = "#bbf7d0"; c.lineWidth = 2.5; c.strokeRect(-34, -15, 68, 28); }
+      if (isWarcrime) { c.strokeStyle = "#facc15"; c.lineWidth = 2.5; c.strokeRect(-34, -15, 68, 28); }
+      c.fillStyle = "#ffffff"; c.font = "bold 10.5px sans-serif"; c.textAlign = "center";
+      const label = isWarcrime ? "戦犯ぽっくる" : (isSlime ? "スライム" : (isDiamond ? "💎ダイヤ💎" : (type === "bomb" ? "黒ぽっくる" : (type === "metal" ? "メタルぽっくる" : (type === "fat" ? "肥満ぽっくる" : (isKing ? "👑キング👑" : (type === "power" ? "★パワーUP★" : "古賀ぽっくる")))))));
+      c.fillText(label, 0, 3); c.restore();
+
+      if (isKing) {
+        c.fillStyle = "#facc15"; c.strokeStyle = "#b45309"; c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(-26, -32); c.lineTo(-30, -52); c.lineTo(-15, -40);
+        c.lineTo(-6, -56); c.lineTo(3, -40); c.lineTo(18, -52); c.lineTo(14, -32);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#ef4444"; c.beginPath(); c.arc(-6, -38, 3.5, 0, Math.PI * 2); c.fill();
+      }
+      if (isDiamond) {
+        c.fillStyle = "#38bdf8"; c.strokeStyle = "#0369a1"; c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-6, -54); c.lineTo(10, -42); c.lineTo(-6, -30); c.lineTo(-22, -42);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#e0f2fe";
+        c.beginPath();
+        c.moveTo(-6, -51); c.lineTo(3, -42); c.lineTo(-6, -39); c.lineTo(-15, -42);
+        c.closePath(); c.fill();
+      }
+      if (isSlime) {
+        c.fillStyle = "#4ade80"; c.strokeStyle = "#15803d"; c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-6, -54);
+        c.quadraticCurveTo(10, -40, 8, -32);
+        c.quadraticCurveTo(-6, -27, -20, -32);
+        c.quadraticCurveTo(-22, -40, -6, -54);
+        c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "rgba(255,255,255,0.8)";
+        c.beginPath(); c.ellipse(-10, -39, 3.5, 2, -0.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#4ade80"; c.strokeStyle = "#15803d"; c.lineWidth = 1.5;
+        c.beginPath(); c.arc(-40, 14, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.arc(32, 18, 3.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      }
+      if (isWarcrime) {
+        c.fillStyle = "#0f172a"; c.strokeStyle = "#475569"; c.lineWidth = 2;
+        c.beginPath(); c.arc(-6, 28, 16, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = "rgba(255,255,255,0.3)";
+        c.beginPath(); c.ellipse(-11, 22, 4, 2.5, -0.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#334155"; c.fillRect(-10, 9, 8, 5);
+        c.strokeStyle = "#eab308"; c.lineWidth = 2.5;
+        c.beginPath(); c.moveTo(-6, 9); c.quadraticCurveTo(0, 1, 8, 5); c.stroke();
+        c.fillStyle = "#facc15";
+        c.beginPath(); c.arc(9, 5, 4.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#ef4444";
+        c.beginPath(); c.arc(9, 5, 2.2, 0, Math.PI * 2); c.fill();
+        c.fillStyle = skin;
+        c.beginPath(); c.arc(-20, 28, 5.5, 0, Math.PI * 2); c.arc(8, 28, 5.5, 0, Math.PI * 2); c.fill();
+      }
+      c.restore();
+
+      if (isKing && hp > 0) {
+        const barW = w * 0.8;
+        const barX = x + (w - barW) / 2;
+        const barY = y - 14;
+        c.fillStyle = "rgba(15, 23, 42, 0.75)"; c.fillRect(barX, barY, barW, 6);
+        c.fillStyle = "#ef4444"; c.fillRect(barX, barY, barW * Math.max(0, hp / 6), 6);
+      }
+    }
+    function drawWeapon(c, x, y, angle) {
+      c.save(); c.translate(x, y); c.rotate(angle);
+      c.strokeStyle = "#0f172a"; c.lineWidth = 2.2;
+      if (weapon === "katana") {
+        c.fillStyle = "#1e293b"; c.fillRect(-35, -5, 28, 10); c.strokeRect(-35, -5, 28, 10);
+        c.fillStyle = "#eab308"; c.fillRect(-7, -14, 5, 28); c.strokeRect(-7, -14, 5, 28);
+        c.fillStyle = "#f1f5f9"; c.beginPath(); c.moveTo(-2, -6); c.lineTo(82, -5); c.lineTo(94, 0); c.lineTo(82, 4); c.lineTo(-2, 4); c.closePath(); c.fill(); c.stroke();
+      } else if (weapon === "electric") {
+        c.fillStyle = "#facc15"; c.beginPath(); c.roundRect(-28, -16, 66, 18, 5); c.fill(); c.stroke();
+        c.fillStyle = "#334155"; c.fillRect(38, -8, 28, 4);
+        c.fillStyle = "#38bdf8"; c.fillRect(42, -14, 5, 16); c.fillRect(52, -14, 5, 16);
+        c.fillStyle = "#1e293b"; c.fillRect(-20, 2, 13, 24);
+      } else if (weapon === "ice") {
+        c.fillStyle = "#e0f2fe"; c.beginPath(); c.moveTo(-24, 4); c.lineTo(-4, 4); c.lineTo(-10, 38); c.lineTo(-32, 34); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#0284c7"; c.fillRect(-26, -4, 72, 11);
+        c.fillStyle = "#38bdf8"; c.beginPath(); c.roundRect(-28, -17, 78, 15, 4); c.fill(); c.stroke();
+        c.fillStyle = "#ffffff"; c.fillRect(4, -14, 22, 5);
+        c.fillStyle = "#bae6fd"; c.beginPath(); c.moveTo(50, -16); c.lineTo(64, -9.5); c.lineTo(50, -3); c.closePath(); c.fill(); c.stroke();
+      } else if (weapon === "rocket") {
+        c.fillStyle = "#3f6212"; c.beginPath(); c.roundRect(-45, -20, 105, 26, 4); c.fill(); c.stroke();
+        c.fillStyle = "#1e293b"; c.fillRect(-52, -23, 10, 32); c.fillRect(54, -22, 8, 30);
+        c.fillStyle = "#ef4444"; c.beginPath(); c.moveTo(62, -16); c.lineTo(78, -7); c.lineTo(62, 2); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#78350f"; c.fillRect(-10, 6, 14, 24); c.strokeRect(-10, 6, 14, 24);
+      } else if (weapon === "beam") {
+        c.fillStyle = "#f8fafc"; c.beginPath(); c.roundRect(-30, -18, 86, 20, 8); c.fill(); c.stroke();
+        c.fillStyle = "#06b6d4"; c.fillRect(-15, -13, 52, 8);
+        c.fillStyle = "#38bdf8"; c.beginPath(); c.arc(58, -8, 7, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = "#334155"; c.fillRect(-20, 2, 14, 24);
+      } else if (weapon === "machinegun") {
+        c.fillStyle = "#1e293b"; c.fillRect(-32, -16, 70, 18); c.strokeRect(-32, -16, 70, 18);
+        c.fillStyle = "#475569"; c.fillRect(38, -13, 32, 11); c.strokeRect(38, -13, 32, 11);
+        c.fillStyle = "#ea580c"; c.beginPath(); c.arc(8, 12, 15, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.fillStyle = "#78350f"; c.fillRect(-24, 2, 13, 26); c.strokeRect(-24, 2, 13, 26);
+      } else if (weapon === "shotgun") {
+        c.fillStyle = "#334155"; c.fillRect(-25, -16, 88, 13); c.strokeRect(-25, -16, 88, 13);
+        c.fillStyle = "#92400e"; c.fillRect(10, -4, 34, 10); c.strokeRect(10, -4, 34, 10);
+        c.beginPath(); c.moveTo(-25, -4); c.lineTo(-8, -4); c.lineTo(-22, 28); c.lineTo(-42, 24); c.closePath(); c.fill(); c.stroke();
+      } else {
+        c.fillStyle = "#78350f"; c.beginPath(); c.moveTo(-24, 4); c.lineTo(-4, 4); c.lineTo(-10, 38); c.lineTo(-32, 34); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = "#475569"; c.fillRect(-26, -4, 72, 11);
+        c.fillStyle = "#1e293b"; c.beginPath(); c.roundRect(-28, -17, 78, 15, 3); c.fill(); c.stroke();
+        c.fillStyle = "#94a3b8"; c.fillRect(10, -15, 14, 5);
+      }
+      c.restore();
+    }
+    drawPokkuru(document.getElementById("previewNormal").getContext("2d"), 0, 5, 90, 90, "normal");
+    drawPokkuru(document.getElementById("previewGold").getContext("2d"), 0, 5, 90, 90, "gold");
+    drawPokkuru(document.getElementById("previewMetal").getContext("2d"), 0, 5, 90, 90, "metal");
+    drawPokkuru(document.getElementById("previewFat").getContext("2d"), 0, 5, 90, 90, "fat", 3);
+    drawPokkuru(document.getElementById("previewKing").getContext("2d"), 0, 12, 90, 85, "king", 0);
+    drawPokkuru(document.getElementById("previewPower").getContext("2d"), 0, 5, 90, 90, "power");
+    drawPokkuru(document.getElementById("previewBomb").getContext("2d"), 0, 5, 90, 90, "bomb");
+    drawPokkuru(document.getElementById("previewDiamond").getContext("2d"), 0, 12, 90, 85, "diamond");
+    drawPokkuru(document.getElementById("previewSlime").getContext("2d"), 0, 12, 90, 85, "slime");
+    drawPokkuru(document.getElementById("previewWarcrime").getContext("2d"), 0, 5, 90, 90, "warcrime");
+
+    let audioCtx = null;
+    function playSound(type, comboCount = 1) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        const now = audioCtx.currentTime;
+        if (type === "shoot") { osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.12); gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12); osc.start(now); osc.stop(now + 0.12); }
+        else if (type === "slash") { osc.type = "sine"; osc.frequency.setValueAtTime(950, now); osc.frequency.exponentialRampToValueAtTime(180, now + 0.25); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25); osc.start(now); osc.stop(now + 0.25); }
+        else if (type === "zap") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(1600, now); osc.frequency.setValueAtTime(800, now + 0.06); osc.frequency.setValueAtTime(1900, now + 0.12); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2); osc.start(now); osc.stop(now + 0.2); }
+        else if (type === "beam") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(1200, now); osc.frequency.exponentialRampToValueAtTime(220, now + 0.25); gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25); osc.start(now); osc.stop(now + 0.25); }
+        else if (type === "freeze") { osc.type = "triangle"; osc.frequency.setValueAtTime(1500, now); osc.frequency.exponentialRampToValueAtTime(2100, now + 0.08); osc.frequency.exponentialRampToValueAtTime(1100, now + 0.22); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22); osc.start(now); osc.stop(now + 0.22); }
+        else if (type === "powerup") { osc.type = "triangle"; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(660, now + 0.08); osc.frequency.setValueAtTime(880, now + 0.16); osc.frequency.setValueAtTime(1320, now + 0.24); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.36); osc.start(now); osc.stop(now + 0.36); }
+        else if (type === "hit") { osc.type = "sine"; const pitch = Math.min(900, 320 + comboCount * 45); osc.frequency.setValueAtTime(pitch, now); osc.frequency.exponentialRampToValueAtTime(pitch * 1.4, now + 0.15); gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15); osc.start(now); osc.stop(now + 0.15); }
+        else if (type === "clang") { osc.type = "triangle"; osc.frequency.setValueAtTime(1450, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.18); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18); osc.start(now); osc.stop(now + 0.18); }
+        else if (type === "inflate") { osc.type = "sine"; const f = comboCount === 2 ? 180 : 260; osc.frequency.setValueAtTime(f, now); osc.frequency.exponentialRampToValueAtTime(f * 1.8, now + 0.22); gain.gain.setValueAtTime(0.25, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22); osc.start(now); osc.stop(now + 0.22); }
+        else if (type === "split") { osc.type = "sine"; osc.frequency.setValueAtTime(240, now); osc.frequency.exponentialRampToValueAtTime(520, now + 0.08); osc.frequency.exponentialRampToValueAtTime(190, now + 0.2); gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2); osc.start(now); osc.stop(now + 0.2); }
+        else if (type === "gold") { osc.type = "triangle"; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(880, now + 0.08); osc.frequency.setValueAtTime(1180, now + 0.16); gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3); osc.start(now); osc.stop(now + 0.3); }
+        else if (type === "diamond") { osc.type = "triangle"; osc.frequency.setValueAtTime(880, now); osc.frequency.setValueAtTime(1175, now + 0.07); osc.frequency.setValueAtTime(1568, now + 0.14); osc.frequency.setValueAtTime(2093, now + 0.21); gain.gain.setValueAtTime(0.26, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.42); osc.start(now); osc.stop(now + 0.42); }
+        else if (type === "warcrime") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(160, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.65); gain.gain.setValueAtTime(0.35, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.65); osc.start(now); osc.stop(now + 0.65); }
+        else if (type === "bomb") { osc.type = "sawtooth"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(35, now + 0.35); gain.gain.setValueAtTime(0.3, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35); osc.start(now); osc.stop(now + 0.35); }
+        else if (type === "miss") { osc.type = "square"; osc.frequency.setValueAtTime(200, now); osc.frequency.linearRampToValueAtTime(130, now + 0.2); gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2); osc.start(now); osc.stop(now + 0.2); }
+      } catch (e) {}
+    }
+    function updateHighScoreDisplay() {
+      document.getElementById("best-card-normal").textContent = highScores.normal || 0;
+      document.getElementById("best-card-hardcore").textContent = highScores.hardcore || 0;
+      const hsWrap = document.getElementById("highScoreWrap");
+      const hsEl = document.getElementById("highScore");
+      if (selectedMode === "custom") {
+        if (hsWrap) hsWrap.style.display = "none";
+      } else {
+        if (hsWrap) hsWrap.style.display = "inline";
+        if (hsEl) hsEl.textContent = highScores[selectedMode] || 0;
+      }
+    }
+    updateHighScoreDisplay();
+
+    function goToModeSelect() {
+      isPlaying = false;
+      updateHighScoreDisplay();
+      document.getElementById("titleScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "none";
+      document.getElementById("modeScreen").style.display = "block";
+    }
+    function backToTitle() {
+      isPlaying = false;
+      document.getElementById("modeScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "none";
+      document.getElementById("titleScreen").style.display = "block";
+    }
+    function selectGameMode(mode) {
+      selectedMode = mode;
+      ["normal", "hardcore", "custom"].forEach((m) => { document.getElementById("mcard-" + m).classList.toggle("selected", m === mode); });
+      document.getElementById("customPanel").style.display = (mode === "custom") ? "block" : "none";
+    }
+    function toggleCustomCard(type) { document.getElementById("ccard-" + type).classList.toggle("disabled", !document.getElementById("chk-" + type).checked); }
+    function addFloatText(x, y, text, color) { floatTexts.push({ x, y, text, color, life: 48 }); }
+
+    function updateUI() {
+      document.getElementById("score").textContent = score;
+      if (selectedMode !== "custom" && score > (highScores[selectedMode] || 0)) {
+        highScores[selectedMode] = score;
+        try { localStorage.setItem("pokkuruHighScores", JSON.stringify(highScores)); } catch (e) {}
+      }
+      updateHighScoreDisplay();
+      document.getElementById("combo").textContent = combo;
+      const wInfo = WEAPON_INFO[weapon] || WEAPON_INFO.normal;
+      const wEl = document.getElementById("weaponName");
+      wEl.textContent = wInfo.name;
+      wEl.style.color = wInfo.color;
+      document.getElementById("life").textContent = isEndless ? "♾️" : "❤️".repeat(Math.max(0, life));
+    }
+
+    function launchGame() {
+      if (selectedMode === "normal") {
+        maxLife = 5; isEndless = false; speedMult = 1.0; spawnCountMode = "normal"; fixedWeapon = "none";
+        enabledTypes = ["normal", "gold", "metal", "fat", "king", "power", "bomb", "diamond", "slime", "warcrime"];
+      } else if (selectedMode === "hardcore") {
+        maxLife = 1; isEndless = false; speedMult = 1.5; spawnCountMode = "fast2"; fixedWeapon = "none";
+        enabledTypes = ["normal", "gold", "metal", "fat", "king", "power", "bomb", "diamond", "slime", "warcrime"];
+      } else {
+        const sp = document.querySelector('input[name="custSpeed"]:checked').value;
+        speedMult = (sp === "normal") ? 1.0 : 1.5;
+        spawnCountMode = sp;
+        const lf = document.querySelector('input[name="custLife"]:checked').value;
+        if (lf === "endless") { isEndless = true; maxLife = 5; } else { isEndless = false; maxLife = parseInt(lf, 10); }
+        fixedWeapon = document.querySelector('input[name="custWeapon"]:checked').value;
+        enabledTypes = ["normal", "gold", "metal", "fat", "king", "power", "bomb", "diamond", "slime", "warcrime"].filter(t => document.getElementById("chk-" + t).checked);
+        if (enabledTypes.length === 0) enabledTypes = ["normal"];
+      }
+      document.getElementById("modeScreen").style.display = "none";
+      document.getElementById("gameScreen").style.display = "block";
+      initGame();
+    }
+
+    function initGame() {
+      score = 0; life = maxLife; combo = 0;
+      weapon = (fixedWeapon !== "none") ? fixedWeapon : "normal";
+      bullets = []; boxes = []; particles = []; floatTexts = [];
+      beams = []; slashes = []; zaps = [];
+      isGameOver = false; isPlaying = true; spawnTimer = 20; spawnPauseUntil = 0;
+      updateUI();
+    }
+    function spawnWave() {
+      const count = spawnCountMode === "fast3" ? 3 : (spawnCountMode === "fast2" ? 2 : 1);
+      for (let c = 0; c < count; c++) {
+        const pool = [];
+        enabledTypes.forEach((t) => {
+          // 全ON時の合計重み1000（パワーアップ9%＝90、ダイヤモンド1%＝10、スライム5%＝50、戦犯6%＝60）
+          const w = t === "normal" ? 314 : (t === "gold" ? 89 : (t === "metal" ? 111 : (t === "fat" ? 111 : (t === "king" ? 45 : (t === "power" ? 90 : (t === "diamond" ? 10 : (t === "slime" ? 50 : (t === "warcrime" ? 60 : 120))))))));
+          for (let k = 0; k < w; k++) pool.push(t);
+        });
+        const type = pool[Math.floor(Math.random() * pool.length)] || "normal";
+        const isKing = (type === "king");
+        const isBomb = (type === "bomb");
+
+        const size = isKing ? 142 : (type === "slime" ? 126 : (type === "fat" ? 108 : (isBomb ? 68 : 96)));
+        const hp = isKing ? 6 : ((type === "metal" || type === "fat") ? 3 : 1);
+
+        const grav = (type === "metal") ? 0.10 : 0.14;
+        const x = 230 + Math.random() * (500 - size);
+        const vx = (x < 480 ? 1 : -1) * (0.5 + Math.random() * 1.1);
+        const vy = (type === "metal") ? -(7.8 + Math.random() * 1.1) : -(9.0 + Math.random() * 1.3);
+        boxes.push({ x, y: 460 + c * 35, w: size, h: size, vx, vy, grav, type, hp });
+      }
+    }
+
+    function takeDamage(x, y, label) {
+      if (isEndless) return;
+      life--;
+      addFloatText(x, y, label, "#dc2626");
+      if (life <= 0) { life = 0; isGameOver = true; }
+      updateUI();
+    }
+
+    function spawnBlood(x, y, count) {
+      const bloodColors = ["#dc2626", "#991b1b", "#b91c1c", "#ef4444", "#7f1d1d"];
+      for (let k = 0; k < count; k++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.0 + Math.random() * 6.0;
+        particles.push({
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 5 + Math.random() * 8,
+          color: bloodColors[Math.floor(Math.random() * bloodColors.length)],
+          life: 20 + Math.floor(Math.random() * 14)
+        });
+      }
+    }
+
+    function damageBox(box, prefix = "", dmg = 1, hitX = null, hitY = null) {
+      if (!box) return false;
+      const cx = hitX !== null ? hitX : box.x + box.w / 2;
+      const cy = hitY !== null ? hitY : box.y + box.h / 2;
+
+      if (box.type === "bomb") {
+        playSound("bomb");
+        for (let k = 0; k < 35; k++) particles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 20, vy: (Math.random() - 0.5) * 20, size: 10, color: k % 2 === 0 ? "#ef4444" : "#1e293b", life: 28 });
+        combo = 0;
+        takeDamage(box.x, box.y, "BOMB! -1");
+        return true;
+      }
+
+      if (box.type === "warcrime") {
+        playSound("warcrime");
+        boxes.forEach((other) => {
+          if (!other) return;
+          const ox = other.x + other.w / 2;
+          const oy = other.y + other.h / 2;
+          for (let k = 0; k < 28; k++) {
+            particles.push({
+              x: ox, y: oy,
+              vx: (Math.random() - 0.5) * 24,
+              vy: (Math.random() - 0.5) * 24,
+              size: 8 + Math.random() * 8,
+              color: k % 3 === 0 ? "#ef4444" : (k % 3 === 1 ? "#f97316" : "#1e293b"),
+              life: 32
+            });
+          }
+        });
+        boxes.length = 0;
+        spawnPauseUntil = performance.now() + 3000;
+        spawnTimer = 0;
+        addFloatText(box.x, box.y, "💥大爆発！全滅(3秒停止)", "#dc2626");
+        updateUI();
+        return true;
+      }
+
+      box.hp -= dmg;
+      if (box.type === "slime") {
+        const slimeColors = ["#22c55e", "#4ade80", "#86efac", "#16a34a"];
+        for (let k = 0; k < 28; k++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.0 + Math.random() * 5.5;
+          particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.5, size: 5 + Math.random() * 8, color: slimeColors[Math.floor(Math.random() * slimeColors.length)], life: 20 + Math.floor(Math.random() * 14) });
+        }
+      } else {
+        spawnBlood(cx, cy, box.hp <= 0 ? 42 : 18);
+      }
+
+      if (box.hp > 0) {
+        if (box.type === "metal") playSound("clang");
+        else if (box.type === "fat") {
+          playSound("inflate", box.hp);
+          const targetSize = (box.hp === 2) ? 138 : 170;
+          const diff = targetSize - box.w;
+          box.x -= diff / 2;
+          box.y -= diff / 2;
+          box.w = targetSize;
+          box.h = targetSize;
+        }
+        else playSound("hit", combo + 1);
+        addFloatText(box.x, box.y - 10, prefix + (dmg >= 2 ? "HEADSHOT! x2" : `残り${box.hp}`), dmg >= 2 ? "#ef4444" : "#facc15");
+        return false;
+      }
+
+      combo++;
+      let basePts = box.type === "diamond" ? 5000 : (box.type === "king" ? 600 : (box.type === "gold" ? 300 : (box.type === "metal" ? 250 : (box.type === "fat" ? 200 : (box.type === "slime" ? 200 : (box.type === "power" ? 150 : 100))))));
+      const pts = basePts + Math.min(combo * 10, 200);
+      score += pts;
+
+      if (box.type === "power") {
+        playSound("powerup");
+        if (fixedWeapon === "none") {
+          const wList = ["rocket", "beam", "machinegun", "shotgun", "katana", "electric", "ice"];
+          const candidates = wList.filter(w => w !== weapon);
+          weapon = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        addFloatText(box.x, box.y - 12, `${prefix}${WEAPON_INFO[weapon].name} +${pts}`, "#9333ea");
+      } else if (box.type === "slime") {
+        playSound("split");
+        const splitCount = 1 + Math.floor(Math.random() * 3);
+        const childSize = 78;
+        const bcx = box.x + box.w / 2;
+        const bcy = box.y + box.h / 2;
+        for (let k = 0; k < splitCount; k++) {
+          const offset = splitCount === 1 ? 0 : (k - (splitCount - 1) / 2);
+          const sx = Math.max(210, Math.min(790 - childSize, bcx - childSize / 2 + offset * 28));
+          const sy = bcy - childSize / 2;
+          const vx = splitCount === 1 ? (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 0.9) : offset * 2.2 + (Math.random() - 0.5) * 0.8;
+          const vy = bcy < 120 ? -(3.0 + Math.random() * 1.2) : -(5.2 + Math.random() * 1.8);
+          boxes.push({ x: sx, y: sy, w: childSize, h: childSize, vx, vy, grav: 0.14, type: "normal", hp: 1, justSplit: true });
+        }
+        addFloatText(box.x, box.y - 12, `${prefix}分裂×${splitCount}! +${pts}`, "#16a34a");
+      } else {
+        playSound(box.type === "diamond" ? "diamond" : (box.type === "gold" || box.type === "king" ? "gold" : "hit"), combo);
+        addFloatText(box.x, box.y - 12, `${prefix}+${pts}`, box.type === "diamond" ? "#06b6d4" : (dmg >= 2 ? "#ef4444" : "#0284c7"));
+      }
+      updateUI();
+      return true;
+    }
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    });
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (!isPlaying || isGameOver) return;
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      mouse.y = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const angle = Math.atan2(mouse.y - gun.y, mouse.x - gun.x);
+
+      if (weapon === "katana") {
+        playSound("slash");
+        slashes.push({ x: gun.x + Math.cos(angle) * 45, y: gun.y + Math.sin(angle) * 45, vx: Math.cos(angle) * 18, vy: Math.sin(angle) * 18, angle, life: 44, hitList: [] });
+      } else if (weapon === "beam") {
+        playSound("beam");
+        const endX = gun.x + Math.cos(angle) * 900;
+        const endY = gun.y + Math.sin(angle) * 900;
+        beams.push({ x1: gun.x + Math.cos(angle) * 45, y1: gun.y + Math.sin(angle) * 45, x2: endX, y2: endY, life: 14 });
+        const dx = endX - gun.x, dy = endY - gun.y, lenSq = dx * dx + dy * dy;
+        for (let m = boxes.length - 1; m >= 0; m--) {
+          const box = boxes[m];
+          if (!box) continue;
+          const cx = box.x + box.w / 2, cy = box.y + box.h / 2;
+          const t = Math.max(0, Math.min(1, ((cx - gun.x) * dx + (cy - gun.y) * dy) / lenSq));
+          const hitX = gun.x + t * dx, hitY = gun.y + t * dy;
+          if (Math.hypot(cx - hitX, cy - hitY) < box.w * 0.55) {
+            // ヘッドショット判定を上から3分の1（box.y + box.h / 3）にナーフ
+            const isHS = (box.type !== "bomb") && (hitY < box.y + box.h / 3);
+            if (damageBox(box, isHS ? "ビーム HEADSHOT! " : "ビーム！ ", isHS ? 2 : 1, hitX, hitY)) {
+              boxes.splice(m, 1);
+            }
+          }
+        }
+      } else if (weapon === "shotgun") {
+        playSound("shoot");
+        // 弾数を3発（-1, 0, 1）、拡散範囲を小さく（0.06）、弾速を少し遅く（13.5）調整
+        for (let s = -1; s <= 1; s++) {
+          const a = angle + s * 0.06;
+          bullets.push({ x: gun.x + Math.cos(a) * 45, y: gun.y + Math.sin(a) * 45, vx: Math.cos(a) * 13.5, vy: Math.sin(a) * 13.5, radius: 5, wType: "shotgun" });
+        }
+      } else if (weapon === "machinegun") {
+        playSound("shoot");
+        for (let k = 0; k < 3; k++) {
+          const a = angle + (Math.random() - 0.5) * 0.08;
+          const spd = 17 - k * 1.5;
+          bullets.push({ x: gun.x + Math.cos(a) * (45 - k * 14), y: gun.y + Math.sin(a) * (45 - k * 14), vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, radius: 5, wType: "machinegun" });
+        }
+      } else {
+        playSound("shoot");
+        const rad = weapon === "rocket" ? 9 : 6;
+        const spd = weapon === "rocket" ? 13 : 16;
+        bullets.push({ x: gun.x + Math.cos(angle) * 45, y: gun.y + Math.sin(angle) * 45, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, radius: rad, wType: weapon });
+      }
+    });
+    function update() {
+      if (!isPlaying || isGameOver) return;
+      const now = performance.now();
+      if (now >= spawnPauseUntil) {
+        spawnTimer -= speedMult;
+        if (spawnTimer <= 0) {
+          spawnWave();
+          spawnTimer = Math.max(95, 175 - Math.floor(score / 600) * 6);
+        }
+      }
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        let b = bullets[i];
+        if (!b) continue;
+        b.vy += 0.06 * speedMult;
+        b.x += b.vx * speedMult;
+        b.y += b.vy * speedMult;
+        if (b.x > 800 || b.y > 450 || b.x < 0 || b.y < -50) {
+          bullets.splice(i, 1);
+          if (b.wType === "normal" && combo > 0) { combo = 0; updateUI(); }
+        }
+      }
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        let sl = slashes[i];
+        if (!sl) continue;
+        sl.x += sl.vx * speedMult;
+        sl.y += sl.vy * speedMult;
+        particles.push({ x: sl.x, y: sl.y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2, size: 4, color: "#38bdf8", life: 12 });
+        for (let m = boxes.length - 1; m >= 0; m--) {
+          const box = boxes[m];
+          if (!box || sl.hitList.includes(box)) continue;
+          if (Math.hypot(box.x + box.w / 2 - sl.x, box.y + box.h / 2 - sl.y) < 38 + box.w * 0.25) {
+            sl.hitList.push(box);
+            // ヘッドショット判定を上から3分の1（box.y + box.h / 3）にナーフ
+            const isHS = (box.type !== "bomb") && (sl.y < box.y + box.h / 3);
+            if (damageBox(box, isHS ? "貫通HEADSHOT! " : "一閃貫通！ ", isHS ? 2 : 1, sl.x, sl.y)) {
+              boxes.splice(m, 1);
+            }
+          }
+        }
+        if (--sl.life <= 0 || sl.x > 920 || sl.x < -80 || sl.y < -120 || sl.y > 580) slashes.splice(i, 1);
+      }
+
+      for (let i = boxes.length - 1; i >= 0; i--) {
+        let box = boxes[i];
+        if (!box) continue;
+        if (!box.frozenUntil || now >= box.frozenUntil) {
+          const moveFactor = (box.type === "king") ? 0.36 : 0.65;
+          box.vy += box.grav * speedMult * moveFactor;
+          box.x += box.vx * speedMult * moveFactor;
+          box.y += box.vy * speedMult * moveFactor;
+          if (box.x < 210) { box.x = 210; box.vx *= -1; }
+          else if (box.x + box.w > 790) { box.x = 790 - box.w; box.vx *= -1; }
+        }
+
+        let hit = false;
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          let b = bullets[j];
+          if (!b) continue;
+          if (b.x + b.radius > box.x && b.x - b.radius < box.x + box.w && b.y + b.radius > box.y && b.y - b.radius < box.y + box.h) {
+            bullets.splice(j, 1);
+            const wType = b.wType, exX = b.x, exY = b.y;
+            const hitCx = box.x + box.w / 2, hitCy = box.y + box.h / 2;
+            // ヘッドショット判定を上から3分の1（box.y + box.h / 3）にナーフ
+            const isHS = (box.type !== "bomb") && (exY < box.y + box.h / 3);
+            const destroyed = damageBox(box, "", isHS ? 2 : 1, exX, exY);
+            if (destroyed) boxes.splice(i, 1);
+
+            if (wType === "rocket") {
+              playSound("bomb");
+              for (let k = 0; k < 35; k++) particles.push({ x: exX, y: exY, vx: (Math.random() - 0.5) * 22, vy: (Math.random() - 0.5) * 22, size: 11, color: k % 2 === 0 ? "#ef4444" : "#facc15", life: 30 });
+              for (let m = boxes.length - 1; m >= 0; m--) {
+                const other = boxes[m];
+                if (!other || other.justSplit) continue;
+                if (other.type !== "bomb" && Math.hypot(other.x + other.w / 2 - exX, other.y + other.h / 2 - exY) < 165) {
+                  if (damageBox(other, "爆風！ ", 1)) {
+                    boxes.splice(m, 1);
+                    if (m < i) i--;
+                  }
+                }
+              }
+            } else if (wType === "electric") {
+              let nearestIdx = -1, minDist = 9999;
+              for (let m = 0; m < boxes.length; m++) {
+                if (!destroyed && m === i) continue;
+                const other = boxes[m];
+                if (!other || other.type === "bomb" || other.justSplit) continue;
+                const d = Math.hypot(other.x + other.w / 2 - hitCx, other.y + other.h / 2 - hitCy);
+                if (d < minDist) { minDist = d; nearestIdx = m; }
+              }
+              if (nearestIdx !== -1 && boxes[nearestIdx]) {
+                const target = boxes[nearestIdx];
+                playSound("zap");
+                zaps.push({ x1: hitCx, y1: hitCy, x2: target.x + target.w / 2, y2: target.y + target.h / 2, life: 16 });
+                if (damageBox(target, "感電！ ", 1)) {
+                  boxes.splice(nearestIdx, 1);
+                  if (nearestIdx < i) i--;
+                }
+              }
+            } else if (wType === "ice") {
+              const candidates = boxes.filter(other => other && other.y + other.h > 0 && other.y < 450);
+              if (candidates.length > 0) {
+                const unfrozen = candidates.filter(other => !other.frozenUntil || now >= other.frozenUntil);
+                const pool = unfrozen.length > 0 ? unfrozen : candidates;
+                const target = pool[Math.floor(Math.random() * pool.length)];
+                target.frozenUntil = now + 1500;
+                playSound("freeze");
+                const tx = target.x + target.w / 2, ty = target.y + target.h / 2;
+                for (let k = 0; k < 20; k++) particles.push({ x: tx, y: ty, vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10, size: 6, color: k % 2 === 0 ? "#bae6fd" : "#38bdf8", life: 22 });
+                addFloatText(target.x, target.y - 12, "❄️凍結！(1.5秒)", "#0284c7");
+              }
+            }
+            hit = true;
+            break;
+          }
+        }
+        if (hit) continue;
+        if (box.vy > 0 && box.y > 490) {
+          boxes.splice(i, 1);
+          if (box.type !== "bomb" && box.type !== "warcrime") {
+            playSound("miss");
+            combo = 0;
+            if (fixedWeapon === "none" && weapon !== "normal") {
+              weapon = "normal";
+              addFloatText(350, 220, "ミス！パワーアップ解除！", "#7e22ce");
+            } else {
+              takeDamage(350, 220, "MISS!");
+            }
+            updateUI();
+          }
+        }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.35;
+        if (--p.life <= 0) particles.splice(i, 1);
+      }
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        let ft = floatTexts[i]; ft.y -= 1.2;
+        if (--ft.life <= 0) floatTexts.splice(i, 1);
+      }
+      for (let i = beams.length - 1; i >= 0; i--) { if (--beams[i].life <= 0) beams.splice(i, 1); }
+      for (let i = zaps.length - 1; i >= 0; i--) { if (--zaps[i].life <= 0) zaps.splice(i, 1); }
+      boxes.forEach((b) => { if (b) b.justSplit = false; });
+    }
+    function draw() {
+      if (!isPlaying) return;
+      const now = performance.now();
+      ctx.clearRect(0, 0, 800, 450);
+      const angle = Math.atan2(mouse.y - gun.y, mouse.x - gun.x);
+      drawWeapon(ctx, gun.x, gun.y, angle);
+      boxes.forEach((box) => {
+        if (!box) return;
+        drawPokkuru(ctx, box.x, box.y, box.w, box.h, box.type, box.hp);
+        if (box.frozenUntil && now < box.frozenUntil) {
+          ctx.save();
+          ctx.fillStyle = "rgba(186, 230, 253, 0.48)";
+          ctx.strokeStyle = "#0ea5e9";
+          ctx.lineWidth = 3;
+          ctx.fillRect(box.x, box.y, box.w, box.h);
+          ctx.strokeRect(box.x, box.y, box.w, box.h);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(box.x + 8, box.y + box.h - 10);
+          ctx.lineTo(box.x + box.w - 10, box.y + 8);
+          ctx.moveTo(box.x + 22, box.y + box.h - 6);
+          ctx.lineTo(box.x + box.w - 6, box.y + 22);
+          ctx.stroke();
+          ctx.font = "bold 20px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("❄️", box.x + box.w / 2, box.y + 18);
+          ctx.restore();
+        }
+      });
+      slashes.forEach((sl) => {
+        ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.angle);
+        ctx.strokeStyle = "rgba(37, 99, 235, 0.7)"; ctx.lineWidth = 16; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(-15, 0, 32, -0.6, 0.6); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(-13, 0, 32, -0.55, 0.55); ctx.stroke();
+        ctx.restore();
+      });
+      zaps.forEach((zp) => {
+        ctx.save(); ctx.strokeStyle = "#facc15"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(zp.x1, zp.y1);
+        ctx.lineTo((zp.x1 + zp.x2) / 2 + (Math.random() - 0.5) * 35, (zp.y1 + zp.y2) / 2 + (Math.random() - 0.5) * 35);
+        ctx.lineTo(zp.x2, zp.y2); ctx.stroke(); ctx.restore();
+      });
+      beams.forEach((bm) => {
+        ctx.save(); ctx.strokeStyle = "rgba(6, 182, 212, 0.45)"; ctx.lineWidth = bm.life * 2.2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(bm.x1, bm.y1); ctx.lineTo(bm.x2, bm.y2); ctx.stroke();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = bm.life * 0.7; ctx.stroke(); ctx.restore();
+      });
+      bullets.forEach((b) => {
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.wType === "ice" ? "#38bdf8" : (b.wType === "rocket" ? "#ef4444" : (b.wType === "shotgun" ? "#a855f7" : (b.wType === "machinegun" ? "#f97316" : (b.wType === "electric" ? "#facc15" : "#f59e0b"))));
+        ctx.fill(); ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 2; ctx.stroke();
+      });
+      particles.forEach((p) => { ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); });
+      floatTexts.forEach((ft) => {
+        ctx.fillStyle = ft.color; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(ft.text, ft.x + 48, ft.y);
+      });
+      ctx.strokeStyle = "rgba(239, 68, 68, 0.7)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 16, 0, Math.PI * 2);
+      ctx.moveTo(mouse.x - 24, mouse.y); ctx.lineTo(mouse.x + 24, mouse.y);
+      ctx.moveTo(mouse.x, mouse.y - 24); ctx.lineTo(mouse.x, mouse.y + 24); ctx.stroke();
+      if (isGameOver) {
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)"; ctx.fillRect(0, 0, 800, 450);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 42px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", 400, selectedMode === "custom" ? 210 : 195);
+        ctx.font = "22px sans-serif";
+        ctx.fillText(`最終スコア: ${score} 点`, 400, selectedMode === "custom" ? 255 : 240);
+        if (selectedMode !== "custom") {
+          const modeLabel = selectedMode === "normal" ? "ノーマル" : "ハードコア";
+          ctx.fillStyle = "#facc15"; ctx.font = "bold 20px sans-serif";
+          ctx.fillText(`🏆 ${modeLabel}最高記録: ${highScores[selectedMode] || 0} 点`, 400, 278);
+        }
+      }
+    }
+    function loop() { update(); draw(); requestAnimationFrame(loop); }
+    loop();
+  </script>
+
+  
+</body>
+</html>
+
